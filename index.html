@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPv6 Addressing - CCNA Training</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+  :root {
+    --bg: #050a14;
+    --bg2: #070d1a;
+    --panel: #0b1628;
+    --border: #1a2d4a;
+    --accent: #00d4ff;
+    --accent2: #00ff88;
+    --accent3: #ff6b35;
+    --accent4: #a855f7;
+    --accent5: #fbbf24;
+    --text: #c8ddf0;
+    --text-dim: #4a6580;
+    --unicast: #00d4ff;
+    --multicast: #00ff88;
+    --anycast: #ff6b35;
+    --linklocal: #a855f7;
+    --ula: #fbbf24;
+    --global: #f43f5e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Rajdhani', 'Century Gothic', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* GRID BG */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  .nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(5,10,20,0.95);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 32px;
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo { font-size: 13px; color: var(--accent); letter-spacing: 3px; font-weight: 600; }
+  .nav-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    cursor: pointer; border: 1px solid var(--border); color: var(--text-dim);
+    transition: all .3s; letter-spacing: 1px;
+  }
+  .pill:hover, .pill.active { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.08); }
+
+  /* SECTIONS */
+  .section {
+    min-height: 100vh; padding: 100px 40px 60px;
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .8s, transform .8s;
+  }
+  .section.visible { opacity: 1; transform: translateY(0); }
+
+  .section-badge {
+    font-size: 11px; letter-spacing: 4px; color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.3); padding: 5px 16px; border-radius: 20px;
+    margin-bottom: 20px; font-weight: 600;
+  }
+
+  h1, h2, h3 { font-family: 'Rajdhani', sans-serif; font-weight: 700; }
+
+  /* SCENE 1 — TITLE */
+  .title-scene { text-align: center; }
+  .title-main {
+    font-size: clamp(36px, 6vw, 72px);
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+    letter-spacing: -1px;
+  }
+  .title-sub { font-size: 18px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 50px; }
+
+  /* NETWORK DIAGRAM */
+  .network-svg { width: 100%; max-width: 700px; }
+
+  /* PULSE RING */
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: .6; }
+    100% { transform: scale(2); opacity: 0; }
+  }
+  .pulse { animation: pulse-ring 2s infinite; transform-origin: center; }
+
+  /* PACKET MOVE */
+  @keyframes packet-move {
+    0% { transform: translateX(0); opacity: 1; }
+    45% { opacity: 1; }
+    50% { transform: translateX(300px); opacity: 0; }
+    51% { transform: translateX(0); opacity: 0; }
+    55% { opacity: 0; }
+    100% { transform: translateX(0); opacity: 1; }
+  }
+  .packet-anim { animation: packet-move 3s infinite ease-in-out; }
+
+  /* SCENE 2 — WHAT IS IPv6 */
+  .info-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 40px;
+    max-width: 800px; width: 100%;
+    position: relative; overflow: hidden;
+  }
+  .info-panel::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .info-text { font-size: 18px; line-height: 1.7; color: var(--text); margin-bottom: 30px; }
+  .info-text strong { color: var(--accent); }
+
+  .bit-comparison { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+  .bit-card {
+    flex: 1; min-width: 280px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px;
+  }
+  .bit-label { font-size: 13px; letter-spacing: 2px; margin-bottom: 12px; font-weight: 600; }
+  .bits { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 10px; }
+  .bit { width: 18px; height: 18px; border-radius: 3px; transition: all .3s; }
+  .bit.ipv4 { background: rgba(255,107,53,0.7); }
+  .bit.ipv6 { background: rgba(0,212,255,0.7); }
+  .bit.glow { box-shadow: 0 0 8px currentColor; }
+  .bit-count { font-size: 28px; font-weight: 700; margin-top: 10px; }
+  .ipv4-count { color: var(--accent3); }
+  .ipv6-count { color: var(--accent); }
+
+  /* SCENE 3 — STRUCTURE */
+  .hextet-row {
+    display: flex; gap: 4px; align-items: center;
+    margin: 20px 0; flex-wrap: wrap; justify-content: center;
+  }
+  .hextet {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 18px; color: var(--text-dim);
+    transition: all .4s; cursor: default;
+    position: relative;
+  }
+  .hextet.active {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(0,212,255,0.1);
+    box-shadow: 0 0 20px rgba(0,212,255,0.2);
+    transform: translateY(-4px);
+  }
+  .hextet-colon { color: var(--text-dim); font-size: 22px; padding: 0 2px; }
+  .hextet-label {
+    position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; color: var(--accent2); white-space: nowrap; letter-spacing: 1px;
+  }
+  .structure-info { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-top: 40px; }
+  .s-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 24px; text-align: center;
+  }
+  .s-num { font-size: 36px; font-weight: 700; color: var(--accent); }
+  .s-desc { font-size: 12px; color: var(--text-dim); letter-spacing: 1px; margin-top: 4px; }
+
+  /* SCENE 4 — COMPRESSION */
+  .compress-demo {
+    max-width: 700px; width: 100%;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    padding: 32px; position: relative; overflow: hidden;
+  }
+  .compress-demo::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent4));
+  }
+  .addr-row { margin: 16px 0; }
+  .addr-label { font-size: 11px; letter-spacing: 2px; color: var(--text-dim); margin-bottom: 6px; }
+  .addr-val {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: clamp(13px, 2.5vw, 18px);
+    padding: 12px 16px; border-radius: 8px;
+    background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+  }
+  .addr-full { color: var(--text-dim); }
+  .addr-compressed { color: var(--accent2); border-color: rgba(0,255,136,0.3); }
+  .removed { color: var(--accent3); text-decoration: line-through; opacity: .5; }
+  .kept { color: var(--text); }
+  .double-colon { color: var(--accent2); font-weight: bold; }
+  .rule-cards { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap; }
+  .rule-card {
+    flex: 1; min-width: 200px;
+    background: rgba(0,0,0,0.3); border-radius: 10px; padding: 14px 16px;
+    border-left: 3px solid var(--accent2);
+  }
+  .rule-title { font-size: 13px; font-weight: 700; color: var(--accent2); margin-bottom: 4px; }
+  .rule-desc { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+
+  /* SCENE 5 — ADDRESS TYPES */
+  .type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; max-width: 1000px; width: 100%; }
+  .type-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px; position: relative; overflow: hidden;
+    transition: all .3s;
+  }
+  .type-card:hover { transform: translateY(-4px); }
+  .type-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .type-card.unicast::before { background: var(--unicast); }
+  .type-card.multicast::before { background: var(--multicast); }
+  .type-card.anycast::before { background: var(--anycast); }
+  .type-icon { font-size: 28px; margin-bottom: 10px; }
+  .type-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+  .type-sub { font-size: 12px; letter-spacing: 2px; margin-bottom: 14px; }
+  .type-card.unicast .type-name { color: var(--unicast); }
+  .type-card.unicast .type-sub { color: rgba(0,212,255,.5); }
+  .type-card.multicast .type-name { color: var(--multicast); }
+  .type-card.multicast .type-sub { color: rgba(0,255,136,.5); }
+  .type-card.anycast .type-name { color: var(--anycast); }
+  .type-card.anycast .type-sub { color: rgba(255,107,53,.5); }
+  .type-example {
+    font-family: 'Share Tech Mono', monospace; font-size: 13px;
+    padding: 8px 12px; border-radius: 6px; background: rgba(0,0,0,0.3);
+    margin-bottom: 12px;
+  }
+  .type-card.unicast .type-example { color: var(--unicast); border: 1px solid rgba(0,212,255,.2); }
+  .type-card.multicast .type-example { color: var(--multicast); border: 1px solid rgba(0,255,136,.2); }
+  .type-card.anycast .type-example { color: var(--anycast); border: 1px solid rgba(255,107,53,.2); }
+  .type-desc { font-size: 14px; color: var(--text-dim); line-height: 1.6; }
+
+  /* COMM DIAGRAMS */
+  .comm-svg { width: 100%; height: 100px; margin: 12px 0; }
+
+  /* SCENE 6 — SPECIAL */
+  .special-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1000px; width: 100%; }
+  .special-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px; position: relative; overflow: hidden;
+  }
+  .special-card::after {
+    content: attr(data-prefix);
+    position: absolute; right: 16px; top: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; opacity: .3; letter-spacing: 1px;
+  }
+  .sp-badge {
+    display: inline-block; padding: 4px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 700; letter-spacing: 2px; margin-bottom: 12px;
+  }
+  .sp-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .sp-prefix {
+    font-family: 'Share Tech Mono', monospace;
+    padding: 8px 12px; border-radius: 6px; font-size: 14px;
+    margin-bottom: 12px; display: inline-block;
+  }
+  .sp-desc { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+  .sp-desc li { margin-left: 16px; margin-bottom: 4px; }
+
+  /* Link-Local */
+  .special-card.ll { border-color: rgba(168,85,247,.3); }
+  .special-card.ll .sp-badge { background: rgba(168,85,247,.15); color: var(--linklocal); border: 1px solid rgba(168,85,247,.3); }
+  .special-card.ll .sp-title { color: var(--linklocal); }
+  .special-card.ll .sp-prefix { color: var(--linklocal); background: rgba(168,85,247,.1); border: 1px solid rgba(168,85,247,.2); }
+  /* ULA */
+  .special-card.ula { border-color: rgba(251,191,36,.3); }
+  .special-card.ula .sp-badge { background: rgba(251,191,36,.15); color: var(--ula); border: 1px solid rgba(251,191,36,.3); }
+  .special-card.ula .sp-title { color: var(--ula); }
+  .special-card.ula .sp-prefix { color: var(--ula); background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.2); }
+  /* Global */
+  .special-card.gu { border-color: rgba(244,63,94,.3); }
+  .special-card.gu .sp-badge { background: rgba(244,63,94,.15); color: var(--global); border: 1px solid rgba(244,63,94,.3); }
+  .special-card.gu .sp-title { color: var(--global); }
+  .special-card.gu .sp-prefix { color: var(--global); background: rgba(244,63,94,.1); border: 1px solid rgba(244,63,94,.2); }
+
+  /* SCENE 7 — SUMMARY TABLE */
+  .summary-table {
+    max-width: 900px; width: 100%;
+    border-collapse: collapse; border-radius: 16px; overflow: hidden;
+    background: var(--panel);
+    border: 1px solid var(--border);
+  }
+  .summary-table th {
+    background: rgba(0,212,255,0.1); color: var(--accent);
+    padding: 16px 24px; text-align: left;
+    font-size: 13px; letter-spacing: 2px; font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-table td {
+    padding: 14px 24px; border-bottom: 1px solid rgba(26,45,74,0.5);
+    font-size: 15px;
+    opacity: 0; transform: translateX(-20px);
+    transition: all .5s;
+  }
+  .summary-table td.visible { opacity: 1; transform: translateX(0); }
+  .summary-table tr:last-child td { border-bottom: none; }
+  .summary-table tr:hover td { background: rgba(0,212,255,0.03); }
+  .td-type { font-weight: 700; }
+  .td-comm { color: var(--text-dim); font-size: 13px; letter-spacing: 1px; }
+  .td-prefix { font-family: 'Share Tech Mono', monospace; font-size: 13px; }
+  .dot {
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+    margin-right: 8px; vertical-align: middle;
+  }
+
+  /* SECTION TITLES */
+  .sec-title {
+    font-size: clamp(28px, 4vw, 48px); font-weight: 700;
+    text-align: center; margin-bottom: 8px;
+  }
+  .sec-title span { color: var(--accent); }
+  .sec-line {
+    width: 60px; height: 3px; margin: 0 auto 40px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    width: 100%; max-width: 800px; margin: 10px auto;
+    border: none; border-top: 1px solid var(--border);
+  }
+
+  /* BACK TO TOP */
+  .back-top {
+    position: fixed; bottom: 30px; right: 30px;
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--accent); width: 44px; height: 44px; border-radius: 50%;
+    cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center;
+    transition: all .3s; z-index: 100;
+    opacity: 0;
+  }
+  .back-top.show { opacity: 1; }
+  .back-top:hover { border-color: var(--accent); box-shadow: 0 0 15px rgba(0,212,255,.3); }
+
+  /* PROGRESS BAR */
+  .progress-bar {
+    position: fixed; top: 0; left: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    z-index: 200; transition: width .1s;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center; padding: 40px; color: var(--text-dim);
+    font-size: 12px; letter-spacing: 2px;
+    border-top: 1px solid var(--border);
+    position: relative; z-index: 1;
+  }
+
+  /* ANIMATIONS */
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+  @keyframes glow-pulse {
+    0%,100%{box-shadow:0 0 10px rgba(0,212,255,.3)}
+    50%{box-shadow:0 0 25px rgba(0,212,255,.6)}
+  }
+  @keyframes data-flow {
+    0%{transform:translateX(-100%);opacity:0}
+    20%{opacity:1}
+    80%{opacity:1}
+    100%{transform:translateX(300px);opacity:0}
+  }
+  @keyframes spin-slow { from{transform:rotate(0)} to{transform:rotate(360deg)} }
+
+  .float { animation: float 3s ease-in-out infinite; }
+  .glow-anim { animation: glow-pulse 2s ease-in-out infinite; }
+
+  /* BIT ANIMATION */
+  @keyframes bit-fill {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">◈ IPv6 CCNA TRAINING</div>
+  <div class="nav-pills">
+    <div class="pill active" onclick="scrollTo('s1')">Title</div>
+    <div class="pill" onclick="scrollTo('s2')">What is IPv6</div>
+    <div class="pill" onclick="scrollTo('s3')">Structure</div>
+    <div class="pill" onclick="scrollTo('s4')">Compression</div>
+    <div class="pill" onclick="scrollTo('s5')">Types</div>
+    <div class="pill" onclick="scrollTo('s6')">Special</div>
+    <div class="pill" onclick="scrollTo('s7')">Summary</div>
+  </div>
+</nav>
+
+<!-- ══════════════════ SCENE 1 — TITLE ══════════════════ -->
+<section class="section title-scene" id="s1">
+  <div class="section-badge">CCNA TRAINING MODULE 7</div>
+  <h1 class="title-main">IPv6 Addressing<br>& Address Types</h1>
+  <p class="title-sub">Understanding the Next Generation Internet Protocol</p>
+
+  <svg class="network-svg" viewBox="0 0 700 180" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- Left Computer -->
+    <g transform="translate(60,40)" filter="url(#glow)">
+      <rect x="0" y="20" width="70" height="48" rx="4" fill="#0b1628" stroke="#00d4ff" stroke-width="1.5"/>
+      <rect x="8" y="26" width="54" height="36" rx="2" fill="#050a14" stroke="#1a2d4a" stroke-width="1"/>
+      <rect x="20" y="68" width="30" height="8" rx="2" fill="#0b1628" stroke="#1a2d4a"/>
+      <rect x="12" y="76" width="46" height="4" rx="2" fill="#1a2d4a"/>
+      <!-- Screen glow -->
+      <rect x="8" y="26" width="54" height="36" rx="2" fill="url(#screenGrad1)" opacity=".6"/>
+      <!-- IPv6 text on screen -->
+      <text x="35" y="46" text-anchor="middle" fill="#00d4ff" font-family="Share Tech Mono" font-size="8">2001:db8::1</text>
+      <text x="35" y="56" text-anchor="middle" fill="#00d4ff66" font-family="Share Tech Mono" font-size="6">HOST A</text>
+      <!-- Pulse ring -->
+      <circle cx="35" cy="44" r="28" fill="none" stroke="#00d4ff" stroke-width="1" opacity=".2">
+        <animate attributeName="r" values="28;50;28" dur="3s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values=".3;0;.3" dur="3s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+
+    <defs>
+      <linearGradient id="screenGrad1" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#00d4ff" stop-opacity=".15"/>
+        <stop offset="1" stop-color="#00d4ff" stop-opacity=".02"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Router -->
+    <g transform="translate(300,55)">
+      <circle cx="50" cy="35" r="32" fill="#0b1628" stroke="#00ff88" stroke-width="1.5" filter="url(#glow)"/>
+      <circle cx="50" cy="35" r="22" fill="none" stroke="#00ff8830" stroke-width="8"/>
+      <!-- Router icon lines -->
+      <line x1="50" y1="10" x2="50" y2="60" stroke="#00ff88" stroke-width="1" opacity=".6"/>
+      <line x1="25" y1="35" x2="75" y2="35" stroke="#00ff88" stroke-width="1" opacity=".6"/>
+      <circle cx="50" cy="35" r="5" fill="#00ff88"/>
+      <text x="50" y="78" text-anchor="middle" fill="#00ff88" font-family="Rajdhani" font-size="10" font-weight="700">ROUTER</text>
+      <!-- Spin ring -->
+      <circle cx="50" cy="35" r="32" fill="none" stroke="#00ff88" stroke-width="1" stroke-dasharray="8 4" opacity=".4">
+        <animateTransform attributeName="transform" type="rotate" from="0 50 35" to="360 50 35" dur="8s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+
+    <!-- Right Computer -->
+    <g transform="translate(570,40)" filter="url(#glow)">
+      <rect x="0" y="20" width="70" height="48" rx="4" fill="#0b1628" stroke="#00d4ff" stroke-width="1.5"/>
+      <rect x="8" y="26" width="54" height="36" rx="2" fill="#050a14" stroke="#1a2d4a" stroke-width="1"/>
+      <rect x="20" y="68" width="30" height="8" rx="2" fill="#0b1628" stroke="#1a2d4a"/>
+      <rect x="12" y="76" width="46" height="4" rx="2" fill="#1a2d4a"/>
+      <rect x="8" y="26" width="54" height="36" rx="2" fill="url(#screenGrad2)" opacity=".6"/>
+      <text x="35" y="46" text-anchor="middle" fill="#00d4ff" font-family="Share Tech Mono" font-size="8">2001:db8::2</text>
+      <text x="35" y="56" text-anchor="middle" fill="#00d4ff66" font-family="Share Tech Mono" font-size="6">HOST B</text>
+      <circle cx="35" cy="44" r="28" fill="none" stroke="#00d4ff" stroke-width="1" opacity=".2">
+        <animate attributeName="r" values="28;50;28" dur="3s" begin="1.5s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values=".3;0;.3" dur="3s" begin="1.5s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+
+    <defs>
+      <linearGradient id="screenGrad2" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#00d4ff" stop-opacity=".15"/>
+        <stop offset="1" stop-color="#00d4ff" stop-opacity=".02"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Lines -->
+    <line x1="130" y1="84" x2="300" y2="90" stroke="#1a2d4a" stroke-width="2" stroke-dasharray="6 3"/>
+    <line x1="400" y1="90" x2="570" y2="84" stroke="#1a2d4a" stroke-width="2" stroke-dasharray="6 3"/>
+
+    <!-- Traveling Packet Left→Right -->
+    <g>
+      <rect x="0" y="0" width="28" height="14" rx="4" fill="#00d4ff" opacity=".9">
+        <animateMotion dur="3s" repeatCount="indefinite" keyTimes="0;0.45;0.5;1" calcMode="linear"
+          path="M 130,84 L 570,84"/>
+        <animate attributeName="opacity" values="0;1;1;0;0" dur="3s" repeatCount="indefinite"/>
+      </rect>
+      <text fill="#050a14" font-family="Share Tech Mono" font-size="7" font-weight="bold">
+        <animateMotion dur="3s" repeatCount="indefinite" path="M 137,93 L 577,93"/>
+        <animate attributeName="opacity" values="0;1;1;0;0" dur="3s" repeatCount="indefinite"/>
+        PKT
+      </text>
+    </g>
+
+    <!-- Traveling Packet Right→Left (reply) -->
+    <g>
+      <rect x="0" y="0" width="28" height="14" rx="4" fill="#00ff88" opacity=".9">
+        <animateMotion dur="3s" begin="1.5s" repeatCount="indefinite" keyTimes="0;0.45;0.5;1"
+          path="M 570,100 L 130,100"/>
+        <animate attributeName="opacity" values="0;1;1;0;0" dur="3s" begin="1.5s" repeatCount="indefinite"/>
+      </rect>
+      <text fill="#050a14" font-family="Share Tech Mono" font-size="7" font-weight="bold">
+        <animateMotion dur="3s" begin="1.5s" repeatCount="indefinite" path="M 577,109 L 137,109"/>
+        <animate attributeName="opacity" values="0;1;1;0;0" dur="3s" begin="1.5s" repeatCount="indefinite"/>
+        ACK
+      </text>
+    </g>
+
+    <!-- Labels -->
+    <text x="170" y="78" fill="#1a2d4a" font-family="Rajdhani" font-size="9" letter-spacing="2">IPv6 LINK</text>
+    <text x="430" y="78" fill="#1a2d4a" font-family="Rajdhani" font-size="9" letter-spacing="2">IPv6 LINK</text>
+  </svg>
+</section>
+
+<!-- ══════════════════ SCENE 2 — WHAT IS IPv6 ══════════════════ -->
+<section class="section" id="s2">
+  <div class="section-badge">MODULE 7.1</div>
+  <h2 class="sec-title">What is <span>IPv6</span>?</h2>
+  <div class="sec-line"></div>
+
+  <div class="info-panel">
+    <p class="info-text">
+      <strong>IPv6</strong> (Internet Protocol version 6) is the latest version of the Internet Protocol,
+      designed to replace <strong>IPv4</strong> and provide a vastly larger address space to accommodate
+      the growing number of devices connected to the Internet.
+    </p>
+
+    <div class="bit-comparison">
+      <!-- IPv4 -->
+      <div class="bit-card">
+        <div class="bit-label" style="color:var(--accent3)">▸ IPv4 — 32-BIT ADDRESS</div>
+        <div class="bits" id="ipv4bits"></div>
+        <div class="bit-count ipv4-count">~4.3 Billion addresses</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px">192.168.1.1</div>
+      </div>
+      <!-- IPv6 -->
+      <div class="bit-card">
+        <div class="bit-label" style="color:var(--accent)">▸ IPv6 — 128-BIT ADDRESS</div>
+        <div class="bits" id="ipv6bits"></div>
+        <div class="bit-count ipv6-count">~340 Undecillion addresses</div>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:6px">2001:0db8::1</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ SCENE 3 — STRUCTURE ══════════════════ -->
+<section class="section" id="s3">
+  <div class="section-badge">MODULE 7.2</div>
+  <h2 class="sec-title">IPv6 Address <span>Structure</span></h2>
+  <div class="sec-line"></div>
+
+  <div class="info-panel" style="max-width:900px">
+    <p style="text-align:center;color:var(--text-dim);font-size:13px;letter-spacing:2px;margin-bottom:24px">HOVER OR CLICK EACH BLOCK TO INSPECT</p>
+
+    <div class="hextet-row" id="hextetRow">
+      <div class="hextet" onclick="highlightHextet(0)">2001<span class="hextet-label">BLOCK 1</span></div>
+      <div class="hextet-colon">:</div>
+      <div class="hextet" onclick="highlightHextet(1)">0db8<span class="hextet-label">BLOCK 2</span></div>
+      <div class="hextet-colon">:</div>
+      <div class="hextet" onclick="highlightHextet(2)">85a3<span class="hextet-label">BLOCK 3</span></div>
+      <div class="hextet-colon">:</div>
+      <div class="hextet" onclick="highlightHextet(3)">0000<span class="hextet-label">BLOCK 4</span></div>
+      <div class="hextet-colon">:</div>
+      <div class="hextet" onclick="highlightHextet(4)">0000<span class="hextet-label">BLOCK 5</span></div>
+      <div class="hextet-colon">:</div>
+      <div class="hextet" onclick="highlightHextet(5)">8a2e<span class="hextet-label">BLOCK 6</span></div>
+      <div class="hextet-colon">:</div>
+      <div class="hextet" onclick="highlightHextet(6)">0370<span class="hextet-label">BLOCK 7</span></div>
+      <div class="hextet-colon">:</div>
+      <div class="hextet" onclick="highlightHextet(7)">7334<span class="hextet-label">BLOCK 8</span></div>
+    </div>
+
+    <div id="hextetInfo" style="text-align:center;margin:30px 0 10px;font-size:15px;color:var(--text-dim);min-height:40px;transition:all .3s">
+      ← Click any block to see details
+    </div>
+
+    <div class="structure-info">
+      <div class="s-card">
+        <div class="s-num">8</div>
+        <div class="s-desc">GROUPS (HEXTETS)</div>
+      </div>
+      <div class="s-card">
+        <div class="s-num" style="color:var(--accent2)">4</div>
+        <div class="s-desc">HEX CHARS PER GROUP</div>
+      </div>
+      <div class="s-card">
+        <div class="s-num" style="color:var(--accent3)">16</div>
+        <div class="s-desc">BITS PER GROUP</div>
+      </div>
+      <div class="s-card">
+        <div class="s-num" style="color:var(--accent4)">128</div>
+        <div class="s-desc">TOTAL BITS</div>
+      </div>
+      <div class="s-card">
+        <div class="s-num" style="color:var(--ula)">0-9,A-F</div>
+        <div class="s-desc">HEX CHARACTERS USED</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ SCENE 4 — COMPRESSION ══════════════════ -->
+<section class="section" id="s4">
+  <div class="section-badge">MODULE 7.3</div>
+  <h2 class="sec-title">Address <span>Compression</span></h2>
+  <div class="sec-line"></div>
+
+  <div class="compress-demo">
+    <div class="addr-row">
+      <div class="addr-label">◈ FULL ADDRESS (128 BITS)</div>
+      <div class="addr-val addr-full" id="fullAddr">
+        <span class="kept">2001:</span><span class="removed">0</span><span class="kept">db8:</span><span class="removed">0000</span><span class="kept">:</span><span class="removed">0000</span><span class="kept">:</span><span class="removed">0000</span><span class="kept">:</span><span class="removed">0000</span><span class="kept">:1428:57ab</span>
+      </div>
+    </div>
+
+    <div style="text-align:center;padding:10px 0;color:var(--accent2);font-size:24px;">↓</div>
+
+    <div class="addr-row">
+      <div class="addr-label">◈ COMPRESSED ADDRESS</div>
+      <div class="addr-val addr-compressed">2001:db8<span class="double-colon">::</span>1428:57ab</div>
+    </div>
+
+    <div class="rule-cards">
+      <div class="rule-card">
+        <div class="rule-title">RULE 1 — LEADING ZEROS</div>
+        <div class="rule-desc">Remove leading zeros in each hextet.<br><strong>0db8 → db8</strong> | <strong>0001 → 1</strong></div>
+      </div>
+      <div class="rule-card">
+        <div class="rule-title">RULE 2 — DOUBLE COLON</div>
+        <div class="rule-desc">Replace one or more consecutive all-zero groups with <strong>::</strong><br>Can only be used <strong>once</strong> per address.</div>
+      </div>
+    </div>
+
+    <!-- More examples -->
+    <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border)">
+      <div style="font-size:12px;letter-spacing:2px;color:var(--text-dim);margin-bottom:12px">◈ MORE EXAMPLES</div>
+      <div style="display:grid;gap:8px">
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+          <code style="font-family:'Share Tech Mono';color:var(--text-dim);font-size:13px;">FE80:0000:0000:0000:0202:B3FF:FE1E:8329</code>
+          <span style="color:var(--accent2)">→</span>
+          <code style="font-family:'Share Tech Mono';color:var(--accent2);font-size:13px;">FE80::202:B3FF:FE1E:8329</code>
+        </div>
+        <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+          <code style="font-family:'Share Tech Mono';color:var(--text-dim);font-size:13px;">0000:0000:0000:0000:0000:0000:0000:0001</code>
+          <span style="color:var(--accent2)">→</span>
+          <code style="font-family:'Share Tech Mono';color:var(--accent2);font-size:13px;">::1 (loopback)</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ SCENE 5 — ADDRESS TYPES ══════════════════ -->
+<section class="section" id="s5">
+  <div class="section-badge">MODULE 7.4</div>
+  <h2 class="sec-title">IPv6 Address <span>Types</span></h2>
+  <div class="sec-line"></div>
+
+  <div class="type-grid">
+
+    <!-- UNICAST -->
+    <div class="type-card unicast">
+      <div class="type-icon">🎯</div>
+      <div class="type-name">Unicast</div>
+      <div class="type-sub">ONE-TO-ONE COMMUNICATION</div>
+      <div class="type-example">2001:db8::1</div>
+      <!-- SVG diagram -->
+      <svg class="comm-svg" viewBox="0 0 280 100">
+        <g transform="translate(20,25)">
+          <rect width="40" height="30" rx="4" fill="#0b1628" stroke="#00d4ff" stroke-width="1.5"/>
+          <text x="20" y="20" text-anchor="middle" fill="#00d4ff" font-size="10" font-family="Rajdhani" font-weight="700">SRC</text>
+        </g>
+        <g transform="translate(220,25)">
+          <rect width="40" height="30" rx="4" fill="#0b1628" stroke="#00d4ff" stroke-width="1.5"/>
+          <text x="20" y="20" text-anchor="middle" fill="#00d4ff" font-size="10" font-family="Rajdhani" font-weight="700">DST</text>
+        </g>
+        <!-- Arrow -->
+        <line x1="62" y1="40" x2="218" y2="40" stroke="#1a2d4a" stroke-width="1.5" stroke-dasharray="4 2"/>
+        <polygon points="215,35 228,40 215,45" fill="#00d4ff"/>
+        <!-- Packet -->
+        <rect x="0" y="0" width="30" height="14" rx="3" fill="#00d4ff">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M 62,33 L 215,33"/>
+          <animate attributeName="opacity" values="0;1;1;0;0" dur="2s" repeatCount="indefinite"/>
+        </rect>
+        <text fill="#050a14" font-size="7" font-family="Share Tech Mono" font-weight="bold">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M 66,42 L 219,42"/>
+          <animate attributeName="opacity" values="0;1;1;0;0" dur="2s" repeatCount="indefinite"/>
+          DATA
+        </text>
+      </svg>
+      <p class="type-desc">A packet is sent from <strong>one source</strong> to <strong>one specific destination</strong>. Most common address type used for normal traffic.</p>
+    </div>
+
+    <!-- MULTICAST -->
+    <div class="type-card multicast">
+      <div class="type-icon">📡</div>
+      <div class="type-name">Multicast</div>
+      <div class="type-sub">ONE-TO-MANY COMMUNICATION</div>
+      <div class="type-example">FF00::/8</div>
+      <svg class="comm-svg" viewBox="0 0 280 100">
+        <g transform="translate(20,35)">
+          <rect width="40" height="30" rx="4" fill="#0b1628" stroke="#00ff88" stroke-width="1.5"/>
+          <text x="20" y="20" text-anchor="middle" fill="#00ff88" font-size="10" font-family="Rajdhani" font-weight="700">SRC</text>
+        </g>
+        <!-- 3 destinations -->
+        <g transform="translate(210,5)"><rect width="36" height="24" rx="4" fill="#0b1628" stroke="#00ff88" stroke-width="1"/><text x="18" y="16" text-anchor="middle" fill="#00ff88" font-size="9" font-family="Rajdhani">GRP1</text></g>
+        <g transform="translate(210,38)"><rect width="36" height="24" rx="4" fill="#0b1628" stroke="#00ff88" stroke-width="1"/><text x="18" y="16" text-anchor="middle" fill="#00ff88" font-size="9" font-family="Rajdhani">GRP2</text></g>
+        <g transform="translate(210,71)"><rect width="36" height="24" rx="4" fill="#0b1628" stroke="#00ff88" stroke-width="1"/><text x="18" y="16" text-anchor="middle" fill="#00ff88" font-size="9" font-family="Rajdhani">GRP3</text></g>
+        <!-- Lines -->
+        <line x1="62" y1="50" x2="210" y2="17" stroke="#1a2d4a" stroke-width="1" stroke-dasharray="3 2"/>
+        <line x1="62" y1="50" x2="210" y2="50" stroke="#1a2d4a" stroke-width="1" stroke-dasharray="3 2"/>
+        <line x1="62" y1="50" x2="210" y2="83" stroke="#1a2d4a" stroke-width="1" stroke-dasharray="3 2"/>
+        <!-- Packets -->
+        <rect x="0" y="0" width="22" height="10" rx="3" fill="#00ff88">
+          <animateMotion dur="2.5s" repeatCount="indefinite" path="M 62,43 L 208,10"/>
+          <animate attributeName="opacity" values="0;1;1;0;0" dur="2.5s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="0" y="0" width="22" height="10" rx="3" fill="#00ff88">
+          <animateMotion dur="2.5s" begin=".3s" repeatCount="indefinite" path="M 62,43 L 208,43"/>
+          <animate attributeName="opacity" values="0;1;1;0;0" dur="2.5s" begin=".3s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="0" y="0" width="22" height="10" rx="3" fill="#00ff88">
+          <animateMotion dur="2.5s" begin=".6s" repeatCount="indefinite" path="M 62,43 L 208,76"/>
+          <animate attributeName="opacity" values="0;1;1;0;0" dur="2.5s" begin=".6s" repeatCount="indefinite"/>
+        </rect>
+      </svg>
+      <p class="type-desc">A packet is sent from <strong>one source</strong> to <strong>multiple destinations</strong> simultaneously. Efficient for group communication (e.g., video streaming).</p>
+    </div>
+
+    <!-- ANYCAST -->
+    <div class="type-card anycast">
+      <div class="type-icon">⚡</div>
+      <div class="type-name">Anycast</div>
+      <div class="type-sub">ONE-TO-NEAREST DEVICE</div>
+      <div class="type-example">2001:db8::/48</div>
+      <svg class="comm-svg" viewBox="0 0 280 100">
+        <g transform="translate(20,35)">
+          <rect width="40" height="30" rx="4" fill="#0b1628" stroke="#ff6b35" stroke-width="1.5"/>
+          <text x="20" y="20" text-anchor="middle" fill="#ff6b35" font-size="10" font-family="Rajdhani" font-weight="700">SRC</text>
+        </g>
+        <!-- Servers -->
+        <g transform="translate(210,5)"><rect width="36" height="24" rx="4" fill="#0b1628" stroke="#1a2d4a" stroke-width="1" id="srv1"/><text x="18" y="16" text-anchor="middle" fill="#4a6580" font-size="9" font-family="Rajdhani">SRV1</text></g>
+        <g transform="translate(210,38)"><rect width="36" height="24" rx="4" fill="#0b1628" stroke="#ff6b35" stroke-width="2" id="srv2"/><text x="18" y="16" text-anchor="middle" fill="#ff6b35" font-size="9" font-family="Rajdhani">NEAR</text>
+          <text x="28" y="8" fill="#ff6b35" font-size="14">★</text>
+        </g>
+        <g transform="translate(210,71)"><rect width="36" height="24" rx="4" fill="#0b1628" stroke="#1a2d4a" stroke-width="1"/><text x="18" y="16" text-anchor="middle" fill="#4a6580" font-size="9" font-family="Rajdhani">SRV3</text></g>
+        <!-- Lines - only nearest highlighted -->
+        <line x1="62" y1="50" x2="210" y2="17" stroke="#1a2d4a" stroke-width="1" stroke-dasharray="3 2"/>
+        <line x1="62" y1="50" x2="210" y2="50" stroke="#ff6b35" stroke-width="2" stroke-dasharray="4 2"/>
+        <line x1="62" y1="50" x2="210" y2="83" stroke="#1a2d4a" stroke-width="1" stroke-dasharray="3 2"/>
+        <!-- Packet to nearest -->
+        <rect x="0" y="0" width="22" height="10" rx="3" fill="#ff6b35">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M 62,43 L 208,43"/>
+          <animate attributeName="opacity" values="0;1;1;0;0" dur="2s" repeatCount="indefinite"/>
+        </rect>
+      </svg>
+      <p class="type-desc">Packet is delivered to the <strong>nearest device</strong> sharing the same anycast address. Used for <strong>load balancing</strong> and DNS servers.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════ SCENE 6 — SPECIAL ADDRESSES ══════════════════ -->
+<section class="section" id="s6">
+  <div class="section-badge">MODULE 7.5</div>
+  <h2 class="sec-title">Special IPv6 <span>Addresses</span></h2>
+  <div class="sec-line"></div>
+
+  <div class="special-grid">
+
+    <!-- Link-Local -->
+    <div class="special-card ll" data-prefix="FE80::/10">
+      <div class="sp-badge">LINK-LOCAL</div>
+      <div class="sp-title">Link-Local Address</div>
+      <div class="sp-prefix">FE80::/10</div>
+      <!-- Mini LAN animation -->
+      <svg viewBox="0 0 260 70" style="width:100%;margin-bottom:12px">
+        <rect x="0" y="0" width="260" height="70" rx="8" fill="rgba(168,85,247,0.05)" stroke="rgba(168,85,247,0.2)" stroke-width="1"/>
+        <text x="130" y="12" text-anchor="middle" fill="rgba(168,85,247,.4)" font-size="9" letter-spacing="2" font-family="Rajdhani">LOCAL NETWORK SEGMENT</text>
+        <g transform="translate(20,25)"><rect width="36" height="26" rx="3" fill="#0b1628" stroke="#a855f7" stroke-width="1.5"/><text x="18" y="17" text-anchor="middle" fill="#a855f7" font-size="8" font-family="Rajdhani">PC-A</text></g>
+        <g transform="translate(112,25)"><rect width="36" height="26" rx="3" fill="#0b1628" stroke="#a855f7" stroke-width="1.5"/><text x="18" y="17" text-anchor="middle" fill="#a855f7" font-size="8" font-family="Rajdhani" font-weight="700">SW</text></g>
+        <g transform="translate(204,25)"><rect width="36" height="26" rx="3" fill="#0b1628" stroke="#a855f7" stroke-width="1.5"/><text x="18" y="17" text-anchor="middle" fill="#a855f7" font-size="8" font-family="Rajdhani">PC-B</text></g>
+        <line x1="58" y1="38" x2="110" y2="38" stroke="#a855f730" stroke-width="2"/>
+        <line x1="150" y1="38" x2="202" y2="38" stroke="#a855f730" stroke-width="2"/>
+        <rect x="0" y="0" width="20" height="10" rx="2" fill="#a855f7">
+          <animateMotion dur="1.8s" repeatCount="indefinite" path="M 58,31 L 110,31"/>
+          <animate attributeName="opacity" values="0;1;1;0;0" dur="1.8s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="0" y="0" width="20" height="10" rx="2" fill="#a855f7">
+          <animateMotion dur="1.8s" begin=".9s" repeatCount="indefinite" path="M 150,31 L 202,31"/>
+          <animate attributeName="opacity" values="0;1;1;0;0" dur="1.8s" begin=".9s" repeatCount="indefinite"/>
+        </rect>
+      </svg>
+      <ul class="sp-desc">
+        <li>Used for communication <strong>within the same network segment</strong></li>
+        <li>Automatically assigned — no DHCP needed</li>
+        <li>Cannot be routed beyond the local link</li>
+        <li>Required on every IPv6-enabled interface</li>
+      </ul>
+    </div>
+
+    <!-- ULA -->
+    <div class="special-card ula" data-prefix="FC00::/7">
+      <div class="sp-badge">UNIQUE LOCAL</div>
+      <div class="sp-title">Unique Local Address</div>
+      <div class="sp-prefix">FC00::/7</div>
+      <svg viewBox="0 0 260 70" style="width:100%;margin-bottom:12px">
+        <rect x="0" y="0" width="260" height="70" rx="8" fill="rgba(251,191,36,0.05)" stroke="rgba(251,191,36,0.2)" stroke-width="1"/>
+        <text x="130" y="12" text-anchor="middle" fill="rgba(251,191,36,.4)" font-size="9" letter-spacing="2" font-family="Rajdhani">PRIVATE NETWORK</text>
+        <g transform="translate(10,22)">
+          <rect width="70" height="42" rx="4" fill="rgba(251,191,36,.05)" stroke="rgba(251,191,36,.3)" stroke-width="1" stroke-dasharray="3 2"/>
+          <text x="35" y="12" text-anchor="middle" fill="rgba(251,191,36,.5)" font-size="8" font-family="Rajdhani">SITE A</text>
+          <rect x="5" y="16" width="24" height="18" rx="2" fill="#0b1628" stroke="#fbbf24" stroke-width="1"/><text x="17" y="28" text-anchor="middle" fill="#fbbf24" font-size="7">PC</text>
+          <rect x="40" y="16" width="24" height="18" rx="2" fill="#0b1628" stroke="#fbbf24" stroke-width="1"/><text x="52" y="28" text-anchor="middle" fill="#fbbf24" font-size="7">PC</text>
+        </g>
+        <!-- Router in middle -->
+        <circle cx="130" cy="43" r="14" fill="#0b1628" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="130" y="47" text-anchor="middle" fill="#fbbf24" font-size="8" font-family="Rajdhani">RTR</text>
+        <g transform="translate(180,22)">
+          <rect width="70" height="42" rx="4" fill="rgba(251,191,36,.05)" stroke="rgba(251,191,36,.3)" stroke-width="1" stroke-dasharray="3 2"/>
+          <text x="35" y="12" text-anchor="middle" fill="rgba(251,191,36,.5)" font-size="8" font-family="Rajdhani">SITE B</text>
+          <rect x="5" y="16" width="24" height="18" rx="2" fill="#0b1628" stroke="#fbbf24" stroke-width="1"/><text x="17" y="28" text-anchor="middle" fill="#fbbf24" font-size="7">PC</text>
+          <rect x="40" y="16" width="24" height="18" rx="2" fill="#0b1628" stroke="#fbbf24" stroke-width="1"/><text x="52" y="28" text-anchor="middle" fill="#fbbf24" font-size="7">PC</text>
+        </g>
+        <line x1="82" y1="43" x2="116" y2="43" stroke="#fbbf2440" stroke-width="2"/>
+        <line x1="144" y1="43" x2="180" y2="43" stroke="#fbbf2440" stroke-width="2"/>
+        <!-- Block external -->
+        <text x="130" y="68" text-anchor="middle" fill="rgba(251,191,36,.3)" font-size="8" font-family="Rajdhani">NOT ROUTABLE TO INTERNET</text>
+      </svg>
+      <ul class="sp-desc">
+        <li>Equivalent to <strong>private IPv4</strong> addresses (RFC 1918)</li>
+        <li>Used within an organization's internal network</li>
+        <li>Range: <code style="font-family:'Share Tech Mono'">FC00::/7</code> (FC00:: – FDFF::)</li>
+        <li>Not routable on the global Internet</li>
+      </ul>
+    </div>
+
+    <!-- Global Unicast -->
+    <div class="special-card gu" data-prefix="2000::/3">
+      <div class="sp-badge">GLOBAL UNICAST</div>
+      <div class="sp-title">Global Unicast Address</div>
+      <div class="sp-prefix">2000::/3</div>
+      <svg viewBox="0 0 260 70" style="width:100%;margin-bottom:12px">
+        <rect x="0" y="0" width="260" height="70" rx="8" fill="rgba(244,63,94,0.05)" stroke="rgba(244,63,94,0.2)" stroke-width="1"/>
+        <!-- Globe -->
+        <circle cx="130" cy="35" r="22" fill="rgba(244,63,94,.08)" stroke="rgba(244,63,94,.3)" stroke-width="1.5"/>
+        <ellipse cx="130" cy="35" rx="22" ry="10" fill="none" stroke="rgba(244,63,94,.2)" stroke-width="1"/>
+        <line x1="130" y1="13" x2="130" y2="57" stroke="rgba(244,63,94,.2)" stroke-width="1"/>
+        <text x="130" y="39" text-anchor="middle" fill="#f43f5e" font-size="9" font-family="Rajdhani" font-weight="700">INTERNET</text>
+        <!-- Hosts on edges -->
+        <rect x="8" y="26" width="28" height="18" rx="3" fill="#0b1628" stroke="#f43f5e" stroke-width="1.5"/>
+        <text x="22" y="38" text-anchor="middle" fill="#f43f5e" font-size="8" font-family="Rajdhani">HOST</text>
+        <rect x="224" y="26" width="28" height="18" rx="3" fill="#0b1628" stroke="#f43f5e" stroke-width="1.5"/>
+        <text x="238" y="38" text-anchor="middle" fill="#f43f5e" font-size="8" font-family="Rajdhani">HOST</text>
+        <line x1="38" y1="35" x2="108" y2="35" stroke="#f43f5e30" stroke-width="2"/>
+        <line x1="152" y1="35" x2="222" y2="35" stroke="#f43f5e30" stroke-width="2"/>
+        <!-- Animated packets -->
+        <rect x="0" y="0" width="20" height="10" rx="2" fill="#f43f5e">
+          <animateMotion dur="2s" repeatCount="indefinite" path="M 38,28 L 108,28"/>
+          <animate attributeName="opacity" values="0;1;1;0;0" dur="2s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="0" y="0" width="20" height="10" rx="2" fill="#f43f5e">
+          <animateMotion dur="2s" begin="1s" repeatCount="indefinite" path="M 222,28 L 152,28"/>
+          <animate attributeName="opacity" values="0;1;1;0;0" dur="2s" begin="1s" repeatCount="indefinite"/>
+        </rect>
+      </svg>
+      <ul class="sp-desc">
+        <li>Equivalent to <strong>public IPv4 addresses</strong></li>
+        <li>Globally routable across the Internet</li>
+        <li>Assigned by IANA/RIRs to ISPs</li>
+        <li>Structure: <em>Global Routing Prefix + Subnet ID + Interface ID</em></li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════ SCENE 7 — SUMMARY TABLE ══════════════════ -->
+<section class="section" id="s7">
+  <div class="section-badge">MODULE 7.6</div>
+  <h2 class="sec-title">Address Type <span>Summary</span></h2>
+  <div class="sec-line"></div>
+
+  <table class="summary-table" id="summaryTable">
+    <thead>
+      <tr>
+        <th>ADDRESS TYPE</th>
+        <th>COMMUNICATION</th>
+        <th>PREFIX</th>
+        <th>SCOPE</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="dot" style="background:var(--unicast)"></span><span class="td-type" style="color:var(--unicast)">Unicast</span></td>
+        <td><span class="td-comm">One-to-One</span></td>
+        <td><span class="td-prefix" style="color:var(--unicast)">varies</span></td>
+        <td><span class="td-comm">Interface-specific</span></td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:var(--multicast)"></span><span class="td-type" style="color:var(--multicast)">Multicast</span></td>
+        <td><span class="td-comm">One-to-Many</span></td>
+        <td><span class="td-prefix" style="color:var(--multicast)">FF00::/8</span></td>
+        <td><span class="td-comm">Group members</span></td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:var(--anycast)"></span><span class="td-type" style="color:var(--anycast)">Anycast</span></td>
+        <td><span class="td-comm">One-to-Nearest</span></td>
+        <td><span class="td-prefix" style="color:var(--anycast)">assigned</span></td>
+        <td><span class="td-comm">Nearest node</span></td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:var(--linklocal)"></span><span class="td-type" style="color:var(--linklocal)">Link-Local</span></td>
+        <td><span class="td-comm">Local Segment</span></td>
+        <td><span class="td-prefix" style="color:var(--linklocal)">FE80::/10</span></td>
+        <td><span class="td-comm">Single link only</span></td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:var(--ula)"></span><span class="td-type" style="color:var(--ula)">Unique Local</span></td>
+        <td><span class="td-comm">Private Networks</span></td>
+        <td><span class="td-prefix" style="color:var(--ula)">FC00::/7</span></td>
+        <td><span class="td-comm">Organization-wide</span></td>
+      </tr>
+      <tr>
+        <td><span class="dot" style="background:var(--global)"></span><span class="td-type" style="color:var(--global)">Global Unicast</span></td>
+        <td><span class="td-comm">Internet</span></td>
+        <td><span class="td-prefix" style="color:var(--global)">2000::/3</span></td>
+        <td><span class="td-comm">Global (Internet)</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Quick reference cards -->
+  <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:40px;max-width:900px">
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 24px;text-align:center">
+      <div style="font-size:11px;letter-spacing:2px;color:var(--text-dim);margin-bottom:6px">LOOPBACK</div>
+      <code style="font-family:'Share Tech Mono';color:var(--accent);font-size:14px;">::1/128</code>
+    </div>
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 24px;text-align:center">
+      <div style="font-size:11px;letter-spacing:2px;color:var(--text-dim);margin-bottom:6px">UNSPECIFIED</div>
+      <code style="font-family:'Share Tech Mono';color:var(--accent);font-size:14px;">::/128</code>
+    </div>
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 24px;text-align:center">
+      <div style="font-size:11px;letter-spacing:2px;color:var(--text-dim);margin-bottom:6px">ALL NODES MULTICAST</div>
+      <code style="font-family:'Share Tech Mono';color:var(--multicast);font-size:14px;">FF02::1</code>
+    </div>
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 24px;text-align:center">
+      <div style="font-size:11px;letter-spacing:2px;color:var(--text-dim);margin-bottom:6px">ALL ROUTERS MULTICAST</div>
+      <code style="font-family:'Share Tech Mono';color:var(--multicast);font-size:14px;">FF02::2</code>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div style="margin-bottom:8px;color:var(--accent);font-weight:700;letter-spacing:3px">IPv6 ADDRESSING — CCNA TRAINING MODULE 7</div>
+  <div>Cisco Certified Network Associate | IPv6 Protocol Study Guide</div>
+</footer>
+
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  // ── PROGRESS BAR ──
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (window.scrollY / (h.scrollHeight - h.clientHeight)) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('backTop').classList.toggle('show', window.scrollY > 300);
+    updateNav();
+  });
+
+  // ── NAV ACTIVE ──
+  function updateNav() {
+    const sections = ['s1','s2','s3','s4','s5','s6','s7'];
+    const pills = document.querySelectorAll('.pill');
+    let current = 0;
+    sections.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top < window.innerHeight / 2) current = i;
+    });
+    pills.forEach((p, i) => p.classList.toggle('active', i === current));
+  }
+
+  function scrollTo(id) {
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ── INTERSECTION OBSERVER ──
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        if (e.target.id === 's2') buildBits();
+        if (e.target.id === 's3') startHextetAnim();
+        if (e.target.id === 's7') animateTable();
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.section').forEach(s => observer.observe(s));
+
+  // ── BITS BUILDER ──
+  let bitsBuilt = false;
+  function buildBits() {
+    if (bitsBuilt) return;
+    bitsBuilt = true;
+    const iv4 = document.getElementById('ipv4bits');
+    const iv6 = document.getElementById('ipv6bits');
+    for (let i = 0; i < 32; i++) {
+      const b = document.createElement('div');
+      b.className = 'bit ipv4';
+      b.style.animationDelay = (i * 20) + 'ms';
+      b.style.animation = `bit-fill .3s ease ${i * 20}ms both`;
+      iv4.appendChild(b);
+    }
+    for (let i = 0; i < 128; i++) {
+      const b = document.createElement('div');
+      b.className = 'bit ipv6';
+      b.style.animation = `bit-fill .2s ease ${i * 8}ms both`;
+      iv6.appendChild(b);
+    }
+  }
+
+  // ── HEXTET CYCLE ──
+  let hextetTimer;
+  let hexIdx = 0;
+  const hexInfo = [
+    { label: 'Block 1 — <strong style="color:var(--accent)">2001</strong> — Globally Assigned Prefix (IANA)', color: 'var(--accent)' },
+    { label: 'Block 2 — <strong style="color:var(--accent)">0db8</strong> — Documentation/Example Range (RFC 3849)', color: 'var(--accent)' },
+    { label: 'Block 3 — <strong style="color:var(--accent2)">85a3</strong> — Subnet Group Identifier', color: 'var(--accent2)' },
+    { label: 'Block 4 — <strong style="color:var(--text-dim)">0000</strong> — Zero Block (can be compressed)', color: 'var(--text-dim)' },
+    { label: 'Block 5 — <strong style="color:var(--text-dim)">0000</strong> — Zero Block (can be compressed)', color: 'var(--text-dim)' },
+    { label: 'Block 6 — <strong style="color:var(--accent2)">8a2e</strong> — Interface Identifier (part 1)', color: 'var(--accent2)' },
+    { label: 'Block 7 — <strong style="color:var(--accent2)">0370</strong> — Interface Identifier (part 2)', color: 'var(--accent2)' },
+    { label: 'Block 8 — <strong style="color:var(--accent2)">7334</strong> — Interface Identifier (part 3)', color: 'var(--accent2)' },
+  ];
+
+  function startHextetAnim() {
+    clearInterval(hextetTimer);
+    hextetTimer = setInterval(cycleHextet, 1200);
+    cycleHextet();
+  }
+
+  function cycleHextet() {
+    const hextets = document.querySelectorAll('.hextet');
+    hextets.forEach(h => h.classList.remove('active'));
+    hextets[hexIdx].classList.add('active');
+    document.getElementById('hextetInfo').innerHTML = hexInfo[hexIdx].label;
+    hexIdx = (hexIdx + 1) % 8;
+  }
+
+  function highlightHextet(i) {
+    clearInterval(hextetTimer);
+    hexIdx = i;
+    cycleHextet();
+    hextetTimer = setInterval(cycleHextet, 1200);
+  }
+
+  // ── TABLE ANIMATION ──
+  let tableAnimated = false;
+  function animateTable() {
+    if (tableAnimated) return;
+    tableAnimated = true;
+    const tds = document.querySelectorAll('#summaryTable td');
+    tds.forEach((td, i) => {
+      setTimeout(() => td.classList.add('visible'), Math.floor(i / 4) * 200 + 100);
+    });
+  }
+</script>
+</body>
+</html>
